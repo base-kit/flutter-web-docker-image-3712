@@ -8,11 +8,9 @@ ARG FLUTTER_VERSION=3.7.12
 ARG FLUTTER_SHA256=898f7f34dcf19353060dfa33ef20e9d674c2c04dc8cc5ddae9d5ff16042dbc2e
 ARG DEBIAN_FRONTEND=noninteractive
 
-ENV CI=true \
-    FLUTTER_SUPPRESS_ANALYTICS=true \
-    FLUTTER_HOME=/opt/flutter \
+ENV FLUTTER_HOME=/opt/flutter \
     PUB_CACHE=/home/developer/.pub-cache \
-    PATH=/opt/flutter/bin:/home/developer/.pub-cache/bin:${PATH}
+    PATH=/usr/local/bin:/opt/flutter/bin:/home/developer/.pub-cache/bin:${PATH}
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
@@ -36,6 +34,8 @@ RUN curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
  && git config --system --add safe.directory /opt/flutter \
  && useradd --create-home --uid 1000 --shell /bin/bash developer \
  && mkdir -p /home/developer/app \
+ && printf '%s\n' '#!/bin/sh' 'exec /opt/flutter/bin/flutter --no-version-check "$@"' > /usr/local/bin/flutter \
+ && chmod 0755 /usr/local/bin/flutter \
  && chown -R developer:developer /opt/flutter /home/developer
 
 USER developer

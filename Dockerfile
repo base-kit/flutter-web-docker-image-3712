@@ -8,7 +8,9 @@ ARG FLUTTER_VERSION=3.7.12
 ARG FLUTTER_SHA256=898f7f34dcf19353060dfa33ef20e9d674c2c04dc8cc5ddae9d5ff16042dbc2e
 ARG DEBIAN_FRONTEND=noninteractive
 
-ENV FLUTTER_HOME=/opt/flutter \
+ENV CI=true \
+    FLUTTER_SUPPRESS_ANALYTICS=true \
+    FLUTTER_HOME=/opt/flutter \
     PUB_CACHE=/home/developer/.pub-cache \
     PATH=/opt/flutter/bin:/home/developer/.pub-cache/bin:${PATH}
 
@@ -25,7 +27,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # Install the official Flutter Linux SDK and verify its published checksum.
-RUN curl -fsSL \
+RUN curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
       "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
       -o /tmp/flutter.tar.xz \
  && echo "${FLUTTER_SHA256}  /tmp/flutter.tar.xz" | sha256sum -c - \
